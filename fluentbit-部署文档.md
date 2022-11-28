@@ -5,7 +5,9 @@
 
 在 MO-Observability 的设计中，我们将使用fluentbit作为一个采集器采集一个VM（通常是K8S中的一个节点）的os log和metric，并将采集到的记录通过HTTP发送到MO-Agent中，由后者进行后续的持久化操作
 
-​![_d990fca0-1149-4f4e-beeb-61029efe8ca7](fluentbit部署文档.assets/企业微信截图_d990fca0-1149-4f4e-beeb-61029efe8ca7-20221128165457-99z8z1g.png "MO-Observability 结构图")​
+<img width="1901" alt="企业微信截图_d990fca0-1149-4f4e-beeb-61029efe8ca7-20221128165457-99z8z1g" src="https://user-images.githubusercontent.com/69068661/204241563-29808519-4c96-48c8-91fa-7c070b295b33.png">
+
+
 
 # 部署环境
 
@@ -23,7 +25,7 @@
 
 ## 数据管道
 
-​![image](fluentbit部署文档.assets/image-20221128124400-gkgp85y.png "fluentbit 数据管道")​
+![image-20221128124400-gkgp85y](https://user-images.githubusercontent.com/69068661/204241740-000b383b-152a-48c0-a548-d228b775b611.png)
 
 上图是fluentbit的[数据管道](https://docs.fluentbit.io/manual/v/1.9-pre/concepts/data-pipeline/)，Input采集到的原始记录经过一系列的解析、过滤后最终经过路由输出到指定的地方，上图中所有的组件都被fluentbit集成到一个个插件（plugins）里，我们只需要在配置文件的 `config`​ 项下声明需要安装的插件即可
 
