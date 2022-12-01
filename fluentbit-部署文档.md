@@ -13,7 +13,7 @@
 
 本文档将提供以下环境的部署流程以及基本运维操作，若以下的一些服务或者组建版本有较大差异，则不保证适用
 
-本文档的fluentbit是配置在k8s上的，使用了[helm](https://helm.sh/)管理工具来部署应用，所使用的k8s环境版本是 `v1.22.15`​ ，helm的版本是，fluentbit版本是 `v1.9.8`​
+本文档的fluentbit是配置在k8s上的，使用了[helm](https://helm.sh/)管理工具来部署应用，所使用的k8s环境版本是 `v1.22.15`​ ，helm的版本是 `3.10.1`，fluentbit版本是 `v1.9.8`​
 
 注：以下的配置均基于v1.9的[fluentbit文档](https://docs.fluentbit.io/manual/v/1.9-pre/)
 
