@@ -1,5 +1,7 @@
 kind 可以让你在本机使用docker的容器作为k8s的node节点，并一件部署一个本地k8s测试环境，你可以直接在宿主机使用kubectl操控集群！
 
+搭好之后再在本地机器安装helm和kubectl即可，本地就像mater节点一样
+
 ### 启动
 
 ```shell
