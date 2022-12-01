@@ -118,7 +118,7 @@ prometheus:
   prometheusSpec:
     remoteWrite:
     - url: http://10.96.143.139:9090/prom-write    
-    # 当前不支持，会报错 
+    # 当前不支持，会报错，后续官方支持了以后会用到
     # enableFeatures: ["agent"]
     # AdditionalArgs: 
     # - name: '--storage.agent.path'
