@@ -1,4 +1,14 @@
-# Background
+# Observability 完整链路
+
+链路图
+
+![image](https://user-images.githubusercontent.com/69068661/212653026-8814b12b-abc9-4a24-b33a-577d67993278.png)
+
+时序图
+
+![image](https://user-images.githubusercontent.com/69068661/212653101-66009ff1-9934-4548-9e0b-8ef8534a0809.png)
+
+# CI Background
 
 mo可观测项目的ci流程使用github action的workflow作为支持，在项目根目录的 `.github` 文件夹下存放了ci中的配置文件以及脚本，而github则会执行 `workflows` 文件夹下定义的 `.yml` 工作流文件
 
@@ -20,11 +30,12 @@ mo可观测项目的ci流程使用github action的workflow作为支持，在项�
 │   ├── script                   ci流程用到的脚本文件
 │   └── sql                      mo预先执行的sql建表语句
 └── workflows                    存放工作流文件
-    ├── ci.yml                 
+    ├── ci.yml               
     └── email_chack.yml
 ```
 
 我们定义了2个工作流分别是 `MO Observability CI - ci.yml` 和 `MO Observability Email Check - email_chack.yml` ，其中前者会在提PR时自动执行，后者则是定时任务在每天的早上10点30分执行（github action实际执行时间会有所延迟），与此同时，他们都支持手动执行
+
 
 
 # CI 中 Observability 组件的部署
@@ -105,6 +116,8 @@ groups:
       summary: Just a test
 ```
 
+
+
 ### PromQL查询
 
 ci流程中，我们将引入prometheus[官方的promql查询完备性检验插件](https://github.com/prometheus/compliance)进行测试，经测试，MO-Ruler可通过了除含有正则表达式的promql语句之外的所有查询测试
@@ -121,6 +134,8 @@ promql-test:
     cd ./compliance/promql && go get -u golang.org/x/sys && go build ./cmd/promql-compliance-tester
     ./compliance/promql/promql-compliance-tester -config-file=$(PROMQL_TEST_QUERIES) -config-file=$(PROMQL_TEST_CONFIG)
 ```
+
+
 
 # MO Observability Email Check
 
@@ -186,20 +201,20 @@ jobs:
 
       - name: Start docker-compose containers
         run: docker-compose -f "./.github/observability/docker-compose.yaml" up -d --build
-    
+  
       - name: Set up Go
         uses: ./.github/actions/setup_env
-    
+  
       - name: test observability
         run: make observability-test
 
       - name: promql query test
         run: make promql-test
-      
+    
       # 调试 ssh
       # - name: Setup upterm session
       #   uses: lhotari/action-upterm@v1
-    
+  
       - name: Stop containers
         if: always()
         run: docker-compose -f "./.github/observability/docker-compose.yaml" down
@@ -235,17 +250,17 @@ jobs:
 
       - name: Start docker-compose containers
         run: docker-compose -f "./.github/observability/docker-compose.yaml" up -d --build
-    
+  
       - name: Set up Go
         uses: ./.github/actions/setup_env
-    
+  
       - name: test observability
         run: make observability-test
-    
+  
       # 调试 ssh
       # - name: Setup upterm session
       #   uses: lhotari/action-upterm@v1
-    
+  
       - name: Stop containers
         if: always()
         run: docker-compose -f "./.github/observability/docker-compose.yaml" down
