@@ -28,6 +28,8 @@ fs:
         keyPrefix: "etl"
 ```
 
+也可以在mo.yaml下修改采集的配置，fluentbit默认会采集容器日志、系统日志、k8s相关的日志
+
 创建命名空间
 
 ```bash
