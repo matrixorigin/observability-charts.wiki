@@ -1,8 +1,10 @@
+> 另有实现文档正在编写
+
 # Metrics
 
 针对某个 metric 进行分表，以指标名作为表名
 
-```
+```sql
 CREATE TABLE IF NOT EXISTS `metrics`.`METRIC_NAME`(
     `series_id` VARCHAR(1024) NOT NULL COMMENT "abstract of json labels",
     `timestamp` DATETIME(6) NOT NULL COMMENT "metric data collect time",
@@ -23,17 +25,15 @@ CREATE TABLE IF NOT EXISTS metrics.labels (
 
 ```
 
-## 
 
 ## agent 写入
 
-### 
 
 ### metric建表、labels插入
 
 mo-agent在插入指标时先从cache中查看该指标表是否存在，如果不存在，就再执行指标表的建表语句，并保存observability .METRIC_NAME 在cache中
 
-```
+```sql
 CREATE TABLE IF NOT EXISTS `observability`.`METRIC_NAME`(
     `series_id` VARCHAR(1024) NOT NULL COMMENT "abstract of json labels",
     `timestamp` DATETIME(6) NOT NULL COMMENT "metric data collect time",
@@ -44,21 +44,14 @@ CREATE TABLE IF NOT EXISTS `observability`.`METRIC_NAME`(
 
 还需要要检查需要写入的 labels 是否已经存在，series_id  通过（metric，labels）计算出来，使用cache判断是否存在，如果 series_id 不存在，说明这组 labels 不存在，此时需要往labels表进行插入：
 
-```
-INSERT INTO metrics.labels (metric_name,series_id,labels)
-SELECT 'cpu','id-xxxx', '{"key":"value"}' FROM metrics.labels l WHERE NOT EXISTS 
-(SELECT 1 FROM metrics.labels WHERE metric_name='cpu' AND series_id='id-xxxx');
+```sql
+INSERT INTO metrics.labels (metric_name,series_id,labels) VALUES
+('cpu','id-xxxx', '{"key":"value"}');
 ```
 
-而labels表本身会在程序启动初始化的时候创建
+labels表本身会在程序启动初始化的时候创建
 
 #### 
-
-#### 执行逻辑
-
-在api接收到数据后转发到m.metricCh <- req ，Manager.doTransfer 协程会负责接收case req := <-m.metricCh ，紧接着会执行TransferMetrics，而以上步骤包含（cache的判断、建特定的metirc表，插入labels）都发生在TransferMetrics之后，到此，也就完成了分表逻辑
-
-接着就是m.collector.Collect(ctx, metric) 将指标数据放入流水线中并执行插入，见后文
 
 ### 
 
@@ -82,39 +75,6 @@ type PipeImpl[T any, B any] interface {
 	NewItemBatchHandler(ctx context.Context) func(batch B)
 }
 ```
-
-以下是实现的细节：
-
-             1. NewItemBuffer会在流水线的collect阶段被调用，将传入一个object.metric结构（封装了指标数据的接口），该结构作为buffer中的item
-
-             2. 紧接着是doGenrate阶段，私有函数genSQLData 函数会作为genBatchFunc 将object.metric指标数据结构化，通过调用FillRow方法、SqlWriter 的WriteRow 方法，将指标数据拼接成sql语句，并包装成ExportRequests（WriteRequest数组 ）并交给下一阶段
-
-             3. 最后是doExport阶段，将会调用NewItemBatchHandler，此函数会执行WriteRequest接口的FlushAndClose函数 ，也就对应于sql writer中实现的执行sql语句的函数了
-
-只需要分别实现以上函数，即可完成需求，但由于原实现的一些封装是私有的，需要拷贝一些代码
-
-因为分表，表名不同需要动态创建&table.Table返回，则可沿用以上逻辑
-
-```
-var MetricTable = &table.Table{
-	Account:  AccountUnset,
-	Database: DatabaseUnset,
-	Table:    MetricsTableName,
-	Columns: []table.Column{
-	    MetricTimestampColumn, MetricValueColumn, MetricSeriesIDColumn,
-	},
-	PrimaryKeyColumn: []table.Column{},
-	Engine:           table.ExternalTableEngine,
-	Comment:          `metric data`,
-	PathBuilder:      table.NewAccountDatePathBuilder(table.WithDatabase(true)),
-	AccountColumn:    nil,
-	// SupportUserAccess
-	SupportUserAccess:  false,
-	SupportConstAccess: true,
-}
-```
-
-## 
 
 ## ruler 查询
 
@@ -189,22 +149,16 @@ CREATE TABLE IF NOT EXISTS `mo_ob_logs`.`<serviceName>`(
 
 ## 索引
 
-还没想好这里的索引应该怎么加，同一个appName可能有相同的timestamp？且appName已经做表名
-
 ```
 CREATE UNIQUE INDEX logs_serviceName_index
-ON `observability`.`metrics` ( appName,collect_time)
+ON `observability`.`metrics` (appName,timestamp)
 ```
 
 ## 
 
 ## agent 写入
 
-### 
-
-### logs建库建表
-
-mo-agent在插入日志数据时先从cache中查看该数据库、日志表是否存在，如果不存在，就再执行建表语句，并保存在cache中
+logs建表：mo-agent在插入日志数据时先从cache中查看该数据库、日志表是否存在，如果不存在，就再执行建表语句，并保存在cache中
 
 ```
 CREATE DATABASE IF NOT EXISTS logs_<serviceName>;
@@ -223,45 +177,14 @@ CREATE TABLE IF NOT EXISTS `logs_<serviceName>`.`<appName>`(
 );
 ```
 
-#### 
+logs写入
 
-#### 执行逻辑
-
-和metric的一样，也是发生在插入实际数据之前，在api接收到数据后转发到m.logCh <- req ，Manager.doTransfer 协程会负责接收case req := <-m.logCh ，紧接着会执行TransferLogs，而以上步骤包含（cache的判断、建特定的库表）都发生在TransferLogs之后，完成了以上步骤，也就完成了分表逻辑
-
-接着就是m.collector.Collect(ctx, log) 将指标数据放入流水线中并执行插入
-
-```
+```sql
 INSERT INTO `logs_<serviceName>`.`<appName>` (appName，timestamp, trace_id, span_id,collect_time,logger_name,level,caller,message,stack,labels)
 VALUES ("...");
 ```
 
-后续在流水线中的逻辑与原先不变，只是需要动态创建&table.Table
 
-```
-&table.Table{
-	Account:  AccountUnset,
-	Database: DatabaseUnset,
-	Table:    LogsTableName,
-	Columns: []table.Column{
-		LogsTraceIDCol, LogsSpanIDCol,
-		LogsTimestampCol, LogsCollectTimeCol,
-		LogsLoggerNameCol, LogsLevelCol, LogsCallerCol, LogsMessageCol, LogsStackCol,
-		LogsLabelsCol,
-	},
-	PrimaryKeyColumn: []table.Column{},
-	Engine:           table.ExternalTableEngine,
-	Comment:          `logs data`,
-	PathBuilder:      table.NewAccountDatePathBuilder(table.WithDatabase(true)),
-	AccountColumn:    nil,
-	// SupportUserAccess
-	SupportUserAccess:  false,
-	SupportConstAccess: true,
-}
-
-```
-
-## 
 
 ## ruler 查询
 
