@@ -4,11 +4,12 @@
 
 目前可观测的存储方案是使用s3的外表，由mo-agent作为remote write endpoint接收各种采集的数据源并将其转存为s3文件（csv，tae），这么做的好处是mo-agent的运行可以完全不依赖mo-cluster，在一定程度上提高了可用性
 
-![image](assets/image-20230309133812-dkgzasd.png "旧版mo-ob写外表的架构")
+![image](https://user-images.githubusercontent.com/69068661/223960759-001e0dee-7a61-4b5e-a1f7-e2787d6b1958.png "旧版mo-ob写外表的架构")
+
 
 但由于目前mo对外表的支持度有限，外表的存储方案使得各种查询操作的速度为几乎不可用的状态，所以当下我们需要将ob的数据统一改外写内表而不是s3，并通过一个合理的优化手段使得0.7迭代中mo-ob能在目前的集群规模、数据规模下正常运行，以下则是改内表后的架构图
 
-![image](assets/image-20230309135321-uftve43.png "新版mo-ob写内表的架构")
+![image](https://user-images.githubusercontent.com/69068661/223960851-3df7662e-30f6-41b7-b3d9-933a5318ff38.png "新版mo-ob写内表的架构")
 
 
 ## Metrics
