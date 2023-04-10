@@ -12,7 +12,6 @@
 2. MO-Agent Helm Chart ( mo agent, prometheus agent, fluentbit, node exporter, cadvisor included )
 3. MO-Ruler Helm Chart ( mo ruler, grafana, alertmanager included )
 
-
 ## Getting Started
 
 首先，创建用于可观测的命名空间 `mo-ob`
@@ -148,22 +147,37 @@ moRuler:
 
 ```
 
-以及告警相关的alertmanager配置：需要填入告警邮件接受者邮箱smtp信息（TODO：目前是明文，要改成secret）
+以及告警相关的alertmanager配置，为此需要创建一个secret存储smtp密码：
+
+```yaml
+kubectl -n mo-ob create secret generic alertmanager-secret --from-literal=smtp-password=<password>
+```
+
+还需要填入告警邮件接受者邮箱以及smtp信息，也可以自行修改相应的mount信息（以下为默认值）：
 
 ```yaml
 alertmanager:
   config:
     global: 
-        smtp_from: 
-        smtp_smarthost: 
-        smtp_auth_username: 
-        smtp_auth_password: 
-        smtp_auth_password_file: 
+        smtp_from: 'it@matrixorigin.cn'
+        smtp_hello: 'smtp.exmail.qq.com:465'
+        smtp_smarthost: 'smtp.exmail.qq.com:465'
+        smtp_auth_username: 'it@matrixorigin.cn'
+        smtp_auth_password_file: '/tmp/smtp-password/smtp-password'
+        smtp_require_tls: false
     receivers:
       - name: default-receiver
         email_configs:
           - to: 'user@matrixorigin.cn'
+            # send_resolved: true
+  extraSecretMounts: 
+  - name: smtp-files
+    mountPath: /tmp/smtp-password
+    subPath: ""
+    secretName: alertmanager-secret
+    readOnly: true
 ```
+
 
 可选配置：为grafana添加数据源（也可以部署以后在UI页面天添加）
 
