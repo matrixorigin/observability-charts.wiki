@@ -224,5 +224,3 @@ $ helm uninstall mo-ruler-stack -n mo-ob
 # upgrade
 $ helm upgrade mo-ruler-stack ./charts/mo-ruler-stack -n mo-ob -f ./charts/mo-ruler-stack/mo.yaml
 ```
-
-> 注：目前的 alertmanager 官方 chart 包仍有 smtp 密码无保护的问题，需要单独维护一个 alertmanager 的 chart 并将其密码改为 secret 而不是 config
