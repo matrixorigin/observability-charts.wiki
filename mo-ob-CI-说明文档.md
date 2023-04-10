@@ -1,41 +1,48 @@
-# Observability 完整链路
-
-链路图
-
-![image](https://user-images.githubusercontent.com/69068661/212653026-8814b12b-abc9-4a24-b33a-577d67993278.png)
-
-时序图
-
-![image](https://user-images.githubusercontent.com/69068661/212653101-66009ff1-9934-4548-9e0b-8ef8534a0809.png)
-
 # CI Background
 
 mo可观测项目的ci流程使用github action的workflow作为支持，在项目根目录的 `.github` 文件夹下存放了ci中的配置文件以及脚本，而github则会执行 `workflows` 文件夹下定义的 `.yml` 工作流文件
 
-```shell
+```yaml
 .github
 ├── CODEOWNERS
 ├── actions                      存放预定义的操作
 │   └── setup_env
+│       └── action.yml
 ├── observability                存放ci需要用到的docker-compose、脚本、配置
 │   ├── agent-prometheus.yml     prometheus agent的配置
 │   ├── alertmanager.yml         alertmanager的配置
 │   ├── docker-compose.yaml      一键启动
 │   ├── fluent-bit.conf          fluent-bit的配置
+│   ├── mo-agent.yaml            mo-agent的配置
 │   ├── mo-ruler.yaml            mo-ruler的配置
 │   ├── promql-test-config.yml   mo-ruler的promql查询测试插件的配置
 │   ├── promql-test-queries.yml  mo-ruler的promql查询测试用例集
 │   ├── ruler-prometheus.yml     mo-ruler的规则读取配置
 │   ├── rules                    测试用告警规则
+│   │   └── test_rule.yaml
 │   ├── script                   ci流程用到的脚本文件
+│   │   ├── alertmanager_template.yml
+│   │   ├── data_check.go
+│   │   ├── generate_smtp.go
+│   │   └── mock-server.go
 │   └── sql                      mo预先执行的sql建表语句
+│       ├── log.sql
+│       ├── metric.sql
+│       └── trace.sql
 └── workflows                    存放工作流文件
-    ├── ci.yml               
+    ├── ci.yml
+    ├── docker-image.yml
     └── email_chack.yml
 ```
 
-我们定义了2个工作流分别是 `MO Observability CI - ci.yml` 和 `MO Observability Email Check - email_chack.yml` ，其中前者会在提PR时自动执行，后者则是定时任务在每天的早上10点30分执行（github action实际执行时间会有所延迟），与此同时，他们都支持手动执行
 
+我们定义了3个工作流分别：
+
+1. `MO Observability CI - ci.yml` 在提PR时自动执行
+2. `MO Observability Email Check - email_chack.yml` 定时任务在每天的早上10点30分执行（github action实际执行时间会有所延迟）
+3. `Build Docker Image - docker-image.yml` 目前仅手动执行
+
+都支持手动执行
 
 
 # CI 中 Observability 组件的部署
@@ -96,6 +103,7 @@ SELECT * FROM observability.logs WHERE message='test2' LIMIT 10;
 SELECT * FROM observability.logs WHERE message='test3' LIMIT 10;
 SELECT * FROM observability.logs WHERE message='test4' LIMIT 10;
 SELECT * FROM observability.logs WHERE message='test5' LIMIT 10;
+
 ```
 
 
@@ -120,7 +128,7 @@ groups:
 
 ### PromQL查询
 
-ci流程中，我们将引入prometheus[官方的promql查询完备性检验插件](https://github.com/prometheus/compliance)进行测试，经测试，MO-Ruler可通过了除含有正则表达式的promql语句之外的所有查询测试
+ci流程中，我们将引入prometheus[[官方的promql查询完备性检验插件](https://github.com/prometheus/compliance)](https://github.com/prometheus/compliance)进行测试，经测试，MO-Ruler可通过了除含有正则表达式的promql语句之外的所有查询测试
 
 ```yaml
 # ci.yaml
