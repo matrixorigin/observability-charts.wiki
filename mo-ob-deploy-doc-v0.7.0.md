@@ -82,7 +82,8 @@ mo-agent-stack
 
 ### 配置
 
-如果使用`mo-ob`默认配置，安装MO-Agent之前只需要在chart包目录下的`mo.yaml`指定好写入的DB相关的 hostname，password 即可：
+安装MO-Agent之前只需要在chart包目录下的`mo.yaml`
+1. 指定好写入的DB相关的 hostname，password 即可：
 
 ```diff
 moAgent:
@@ -104,7 +105,7 @@ moAgent:
 
 默认配置是以命名空间为`mo-ob`前提的，如果使用别的命名空间，还需要修改相应配置项：
 
-1. fluent-bit写入mo-agent的http output信息：
+2. fluent-bit写入mo-agent的http output信息：
 
 ```diff
     fluent-bit:
@@ -119,7 +120,7 @@ moAgent:
               URI   /v1/logs
               Format json
 ```
-2. prometheus-agent写入mo-agent的 remote write信息：
+3. prometheus-agent写入mo-agent的 remote write信息：
 
 ```diff
     prometheus:
@@ -127,6 +128,20 @@ moAgent:
 -          - url: "http://mo-agent-service.<OB_NAMESPACE>:8000/v1/metrics"
 +          - url: "http://mo-agent-service.mo-ob:8000/v1/metrics"
 ```
+
+4. (可选) 修改镜像
+```diff
+moAgent:
+  ...
+  image:
+    containerName: mo-agent
+    pullPolicy: IfNotPresent
+-    repository: matrixorigin/observability
+-    tag: mo-agent-0.7.0
++    repository: your_hub/observability
++    tag: your_image_tag
+```
+
 
 ### 安装mo-agent的chart包
 
@@ -164,8 +179,10 @@ mo-ruler-stack
 
 ### 配置
 
-安装MO-Ruler 之前只需要在chart包目录下的 `mo.yaml` 指定好写入的DB相关的hostname，password：
 
+安装MO-Ruler 之前需要修改 chart包目录下的 `mo.yaml` 配置
+
+1. 指定好写入的DB相关的hostname，password：
 ```diff
 moRuler:
   ...
@@ -195,13 +212,13 @@ moRuler:
 
 ```
 
-以及告警相关的 alertmanager配置，为此需要创建一个secret存储smtp密码：
+2. 以及告警相关的 alertmanager配置，为此需要创建一个secret存储smtp密码：
 
 ```yaml
 kubectl -n mo-ob create secret generic alertmanager-secret --from-literal=smtp-password=<password>
 ```
 
-还需要填入告警邮件接受者邮箱以及smtp信息，也可以自行修改相应的mount信息（以下为默认值）：
+3. 还需要填入告警邮件接受者邮箱以及smtp信息，也可以自行修改相应的mount信息（以下为默认值）：
 
 ```diff
 alertmanager:
@@ -227,8 +244,21 @@ alertmanager:
     readOnly: true
 ```
 
+- （可选）修改镜像
+```diff
+moRuler:
+  containerName: mo-ruler
+  replicaCount: 1
+  image:
+-    repository: matrixorigin/observability
+-    tag: mo-ruler-0.7.0
++    repository: your_hub/observability
++    tag: your_image_tag
+    pullPolicy: Always
+    ...
+```
 
-可选配置：为grafana添加数据源（也可以部署以后在UI页面天添加）
+- 可选配置：为grafana添加数据源（也可以部署以后在UI页面天添加）
 
 > TODO：grafana的额外Auth方式
 
