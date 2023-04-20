@@ -63,25 +63,39 @@ $ mysql -h 127.0.0.1 -P6001 -udump -p111
 
 ## Install MO-Agent
 
-### 配置
-
-获取chart包
-
+### Chart 包
+- 获取chart包
 ```shell
 $ git clone git@github.com:matrixone-cloud/observability.git
-$ cd observability
+$ cd observability/charts/mo-agent-stack
+```
+- 目录结构
+```
+mo-agent-stack
+├── Chart.lock
+├── Chart.yaml
+├── charts
+├── mo.yaml          # 配置管理
+├── templates
+└── values.yaml
 ```
 
-如果使用`mo-ob`默认配置，安装MO-Agent之前只需要在chart包目录下的mo.yaml指定好写入的DB相关的hostname，password即可：
+### 配置
 
-```yaml
+如果使用`mo-ob`默认配置，安装MO-Agent之前只需要在chart包目录下的`mo.yaml`指定好写入的DB相关的 hostname，password 即可：
+
+```diff
 moAgent:
   agentSpec:
     mo:
-      host: host
-      port: 6001
-      user: user
-      password: pwd
+-      host: mo-tp-cn.<OB_NAMESPACE>
+-      port: 6001
+-      user: dump
+-      password: 111
++      host: host
++      port: 6001
++      user: user
++      password: pwd
       connectTimeout: 15s
       maxOpens: 5
       maxIdles: -1
@@ -92,25 +106,27 @@ moAgent:
 
 1. fluent-bit写入mo-agent的http output信息：
 
-    ```yaml
+```diff
     fluent-bit:
       config:
         outputs: |
           [OUTPUT]
               Name  http
               Match *
-              Host  mo-agent-service.mo-ob
+-              Host  mo-agent-service.mo-ob
++              Host  mo-agent-service.<OTHER_NAMESPACE>
               Port  8000
               URI   /v1/logs
               Format json
-    ```
-2. prometheus-agent写入mo-agent的remote write信息：
+```
+2. prometheus-agent写入mo-agent的 remote write信息：
 
-    ```yaml
+```diff
     prometheus:
         remoteWrite: 
-          - url: "http://mo-agent-service.mo-ob:8000/v1/metrics"
-    ```
+-          - url: "http://mo-agent-service.<OB_NAMESPACE>:8000/v1/metrics"
++          - url: "http://mo-agent-service.mo-ob:8000/v1/metrics"
+```
 
 ### 安装mo-agent的chart包
 
@@ -128,18 +144,40 @@ $ helm upgrade mo-agent-stack ./charts/mo-agent-stack -n mo-ob -f ./charts/mo-ag
 
 ## Install MO-Ruler
 
+### Chart 包
+- 获取chart包
+```shell
+$ git clone git@github.com:matrixone-cloud/observability.git
+$ cd observability/charts/mo-ruler-stack
+```
+- 目录结构
+```
+mo-ruler-stack
+├── Chart.lock
+├── Chart.yaml
+├── charts
+├── grafana       # grafana dashboard 配置
+├── mo.yaml       # MO 配置
+├── templates
+└── values.yaml
+```
+
 ### 配置
 
-安装MO-Agent之前只需要在chart包目录下的mo.yaml指定好写入的DB相关的hostname，password：
+安装MO-Ruler 之前只需要在chart包目录下的 `mo.yaml` 指定好写入的DB相关的hostname，password：
 
-```yaml
+```diff
 moRuler:
   rulerSpec:
     mo:
-      host: host
-      port: 6001
-      user: user
-      password: pwd
+-      host: mo-tp-cn.<OB_NAMESPACE>
+-      port: 6001
+-      user: dump
+-      password: 111
++      host: host
++      port: 6001
++      user: user
++      password: pwd
       connectTimeout: 15s
       maxOpens: 5
       maxIdles: -1
@@ -147,7 +185,7 @@ moRuler:
 
 ```
 
-以及告警相关的alertmanager配置，为此需要创建一个secret存储smtp密码：
+以及告警相关的 alertmanager配置，为此需要创建一个secret存储smtp密码：
 
 ```yaml
 kubectl -n mo-ob create secret generic alertmanager-secret --from-literal=smtp-password=<password>
@@ -155,7 +193,7 @@ kubectl -n mo-ob create secret generic alertmanager-secret --from-literal=smtp-p
 
 还需要填入告警邮件接受者邮箱以及smtp信息，也可以自行修改相应的mount信息（以下为默认值）：
 
-```yaml
+```diff
 alertmanager:
   config:
     global: 
@@ -168,7 +206,8 @@ alertmanager:
     receivers:
       - name: default-receiver
         email_configs:
-          - to: 'user@matrixorigin.cn'
+-          - to: 'user@matrixorigin.cn'
++          - to: 'email_receivce_addr'
             # send_resolved: true
   extraSecretMounts: 
   - name: smtp-files
