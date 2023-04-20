@@ -168,20 +168,30 @@ mo-ruler-stack
 
 ```diff
 moRuler:
+  ...
   rulerSpec:
-    mo:
--      host: mo-tp-cn.<OB_NAMESPACE>
--      port: 6001
--      user: dump
--      password: 111
-+      host: host
-+      port: 6001
-+      user: user
-+      password: pwd
-      connectTimeout: 15s
-      maxOpens: 5
-      maxIdles: -1
-      initPingCnt: 60
+    alerting:
+      alertingEndpoint:
+        scheme: http
+        targets:
+-          - "mo-ruler-stack-alertmanager.<OB_NAMESPACE>:9093"
++          - "mo-ruler-stack-alertmanager.mo-ob:9093"
+    ...
+    ruler:
+      ...
+      mo:
+-        host: mo-tp-cn.<OB_NAMESPACE>
+-        port: 6001
+-        user: dump
+-        password: 111
++        host: host
++        port: 6001
++        user: user
++        password: pwd
+         connectTimeout: 15s
+         maxOpens: 5
+         maxIdles: -1
+         initPingCnt: 60
 
 ```
 
