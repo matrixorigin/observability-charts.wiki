@@ -39,7 +39,7 @@ CREATE TABLE IF NOT EXISTS %s.%s (
 对30天之前数据进行删除
 
 ```sql
-DELETE FROM %s.%s WHERE series_id='seriesID' AND timestamp<=[now()-30d];
+DELETE FROM %s.%s WHERE timestamp<=[now()-30d];
 ```
 
 ## log
@@ -63,5 +63,5 @@ CREATE TABLE IF NOT EXISTS` + "`%s`.`%s`" + `(
 30天之前数据进行删除
 
 ```sql
-DELETE FROM %s.%s WHERE app_name='app_name' AND timestamp<=[now()-30d];
+DELETE FROM %s.%s WHERE timestamp<=[now()-30d];
 ```
