@@ -40,9 +40,9 @@ func main() {
     metricsChange()
     // reg 是使用 prometheus.NewRegistry() 创建的空采集器，不带有任何默认指标
     reg := prometheus.NewRegistry()
-    // 如果需要采集 go 程序的默认内置指标，解引用以下代码即可
-    // reg.MustRegister(prometheus.NewProcessCollector(prometheus.ProcessCollectorOpts{}))
-    // reg.MustRegister(prometheus.NewGoCollector())
+    // 如果需要不采集 go 程序的默认内置指标，注释以下代码即可
+    reg.MustRegister(prometheus.NewProcessCollector(prometheus.ProcessCollectorOpts{}))
+    reg.MustRegister(prometheus.NewGoCollector())
 
     // 将所有采集器注册到reg里
     reg.MustRegister(opsProcessed, opsQueued, temps, temps_summary)
@@ -53,7 +53,7 @@ func main() {
 }
 ```
 
-以上实例使用 `reg := prometheus.NewRegistry()` 创建一个指标完全为空的采集器，默认不带有任何指标，如需采集内置指标，需要额外进行注册，详见注释代码
+以上实例使用 `reg := prometheus.NewRegistry()` 创建一个指标完全为空的采集器，默认不带有任何指标，如需采集默认内置指标，需要额外进行注册，详见注释代码
 
 ## 完整案例：mock-server.go
 
@@ -125,9 +125,9 @@ func main() {
     metricsChange()
     // reg 是使用 prometheus.NewRegistry() 创建的空采集器，不带有任何默认指标
     reg := prometheus.NewRegistry()
-    // 如果需要采集 go 程序的默认内置指标，解引用以下代码即可
-    // reg.MustRegister(prometheus.NewProcessCollector(prometheus.ProcessCollectorOpts{}))
-    // reg.MustRegister(prometheus.NewGoCollector())
+    // 如果需要不采集 go 程序的默认内置指标，注释以下代码即可
+    reg.MustRegister(prometheus.NewProcessCollector(prometheus.ProcessCollectorOpts{}))
+    reg.MustRegister(prometheus.NewGoCollector())
 
     // 将所有采集器注册到reg里
     reg.MustRegister(opsProcessed, opsQueued, temps, temps_summary)
