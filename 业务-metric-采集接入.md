@@ -2,52 +2,61 @@
 
 ## 介绍
 
-参照mock-server.go的写法，定义所需要的类型的指标，并使用以下代码创建采集器，不同类型指标的采集的详细信息可以参考[官方文档](https://prometheus.io/docs/concepts/metric_types/#counter)：
+参照mock-server.go的写法，定义所需要的类型的指标，并使用以下代码创建采集器，不同类型指标的采集的详细信息可以参考[[官方文档](https://prometheus.io/docs/concepts/metric_types/#counter)](https://prometheus.io/docs/concepts/metric_types/#counter)：
 
 ```go
 var (
-	// 定义一个空的采集
-	reg = prometheus.NewRegistry()
-	// Counter类型的指标
-	opsProcessed = prometheus.NewCounter(prometheus.CounterOpts{
-		Name: "myapp_processed_ops_total",
-		Help: "The total number of processed events",
-	})
-	// Gauge类型的指标
-	opsQueued = prometheus.NewGauge(prometheus.GaugeOpts{
-		Namespace: "mo",
-		Subsystem: "blob_storage",
-		Name:      "ops_queued",
-		Help:      "Number of blob storage operations waiting to be processed.",
-	})
-	// Histogram类型的指标
-	temps = prometheus.NewHistogram(prometheus.HistogramOpts{
-		Name:    "pond_temperature_celsius",
-		Help:    "The temperature of the frog pond.", // Sorry, we can't measure how badly it smells.
-		Buckets: prometheus.LinearBuckets(20, 5, 5),  // 5 buckets, each 5 centigrade wide.
-	})
-	// Summary类型的指标
-	temps_summary = prometheus.NewSummary(prometheus.SummaryOpts{
-		Name:       "pond_temperature_celsius_summary",
-		Help:       "The temperature of the frog pond.",
-		Objectives: map[float64]float64{0.5: 0.05, 0.9: 0.01, 0.99: 0.001},
-	})
+    // Counter类型的指标
+    opsProcessed = prometheus.NewCounter(prometheus.CounterOpts{
+        Name: "myapp_processed_ops_total",
+        Help: "The total number of processed events",
+    })
+    // Gauge类型的指标
+    opsQueued = prometheus.NewGauge(prometheus.GaugeOpts{
+        Namespace: "mo",
+        Subsystem: "blob_storage",
+        Name:      "ops_queued",
+        Help:      "Number of blob storage operations waiting to be processed.",
+    })
+    // Histogram类型的指标
+    temps = prometheus.NewHistogram(prometheus.HistogramOpts{
+        Name:    "pond_temperature_celsius",
+        Help:    "The temperature of the frog pond.", // Sorry, we can't measure how badly it smells.
+        Buckets: prometheus.LinearBuckets(20, 5, 5),  // 5 buckets, each 5 centigrade wide.
+    })
+    // Summary类型的指标
+    temps_summary = prometheus.NewSummary(prometheus.SummaryOpts{
+        Name:       "pond_temperature_celsius_summary",
+        Help:       "The temperature of the frog pond.",
+        Objectives: map[float64]float64{0.5: 0.05, 0.9: 0.01, 0.99: 0.001},
+    })
 )
 ```
 
 而后开放端口监听即可：
 
 ```go
-        // 将所有采集器注册到reg里
-    	reg.MustRegister(opsProcessed, opsQueued, temps, temps_summary)
-    	// 同时采集多指标需要这样写handler
-    	http.Handle("/metrics", promhttp.HandlerFor(reg, promhttp.HandlerOpts{Registry: reg}))
-    	// curl http://localhost:2112/metrics
-    	http.ListenAndServe(":2112", nil)
+func main() {
+    metricsChange()
+    // reg 是使用 prometheus.NewRegistry() 创建的空采集器，不带有任何默认指标
+    reg := prometheus.NewRegistry()
+    // 如果需要采集 go 程序的默认内置指标，解引用以下代码即可
+    // reg.MustRegister(prometheus.NewProcessCollector(prometheus.ProcessCollectorOpts{}))
+    // reg.MustRegister(prometheus.NewGoCollector())
+
+    // 将所有采集器注册到reg里
+    reg.MustRegister(opsProcessed, opsQueued, temps, temps_summary)
+    // 同时采集多指标需要这样写handler
+    http.Handle("/metrics", promhttp.HandlerFor(reg, promhttp.HandlerOpts{Registry: reg}))
+    // curl http://localhost:2112/metrics
+    http.ListenAndServe(":2112", nil)
+}
 ```
 
+以上实例使用 `reg := prometheus.NewRegistry()` 创建一个指标完全为空的采集器，默认不带有任何指标，如需采集内置指标，需要额外进行注册，详见注释代码
 
 ## 完整案例：mock-server.go
+
 ```go
 package main
 
@@ -61,8 +70,6 @@ import (
 )
 
 var (
-    // 定义一个空的采集
-    reg = prometheus.NewRegistry()
     // Counter类型的指标
     opsProcessed = prometheus.NewCounter(prometheus.CounterOpts{
         Name: "myapp_processed_ops_total",
@@ -116,6 +123,9 @@ func metricsChange() {
 
 func main() {
     metricsChange()
+    // reg 是使用 prometheus.NewRegistry() 创建的空采集器，不带有任何默认指标
+    reg := prometheus.NewRegistry()
+    // 如果需要采集 go 程序的默认内置指标，解引用以下代码即可
     // reg.MustRegister(prometheus.NewProcessCollector(prometheus.ProcessCollectorOpts{}))
     // reg.MustRegister(prometheus.NewGoCollector())
 
@@ -126,7 +136,6 @@ func main() {
     // curl http://localhost:2112/metrics
     http.ListenAndServe(":2112", nil)
 }
-
 ```
 
 ### 启动示例
@@ -173,5 +182,7 @@ $ docker logs mo-agent --follow
 ## 参考
 
 https://prometheus.io/docs/guides/go-application/
+
+https://pkg.go.dev/github.com/prometheus/client_golang@v1.14.0/prometheus
 
 https://pkg.go.dev/github.com/prometheus/client_golang@v1.14.0/prometheus
