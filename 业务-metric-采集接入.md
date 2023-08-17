@@ -2,7 +2,7 @@
 
 ## 介绍
 
-参照mock-server.go的写法，定义所需要的类型的指标，并使用以下代码创建采集器，不同类型指标的采集的详细信息可以参考[[官方文档](https://prometheus.io/docs/concepts/metric_types/#counter)](https://prometheus.io/docs/concepts/metric_types/#counter)：
+参照mock-server.go的写法，定义所需要的类型的指标，并使用以下代码创建采集器，不同类型指标的采集的详细信息可以参考[官方文档](https://prometheus.io/docs/concepts/metric_types/#counter)：
 
 ```go
 var (
