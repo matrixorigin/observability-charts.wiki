@@ -19,9 +19,9 @@
 
 ## 1-业务端暴露 `/metrics` 接口
 
-首先在业务代码中引入prometheus的指标抓取接口，详情请参考：[[业务 metric 采集接入](https://github.com/matrixone-cloud/observability/wiki/%E4%B8%9A%E5%8A%A1-metric-%E9%87%87%E9%9B%86%E6%8E%A5%E5%85%A5)](https://github.com/matrixone-cloud/observability/wiki/%E4%B8%9A%E5%8A%A1-metric-%E9%87%87%E9%9B%86%E6%8E%A5%E5%85%A5)
+首先在业务代码中引入prometheus的指标抓取接口，详情请参考：[业务 metric 采集接入](https://github.com/matrixone-cloud/observability/wiki/%E4%B8%9A%E5%8A%A1-metric-%E9%87%87%E9%9B%86%E6%8E%A5%E5%85%A5)
 
-为了便于prometheus的服务发现，在k8s上部署时需要额外部署组件相对应的 `service` （推荐），或者使用 `80` 端口，部署好service后，可以去相应集群的grafana页面中看看是否已经有开始采集到数据（可能会有2-3分钟的延迟），不同集群的grafana环境以及账号请见：[[Grafana 地址列表](https://doc.weixin.qq.com/doc/w3_AW0A-gb6AOIAWdUX2NbSWevRb4vhF?scode=AJsA6gc3AA8iTHdq3jAW0A-gb6AOI)](https://doc.weixin.qq.com/doc/w3_AW0A-gb6AOIAWdUX2NbSWevRb4vhF?scode=AJsA6gc3AA8iTHdq3jAW0A-gb6AOI)
+为了便于prometheus的服务发现，在k8s上部署时需要额外部署组件相对应的 `service` （推荐），或者使用 `80` 端口，部署好service后，可以去相应集群的grafana页面中看看是否已经有开始采集到数据（可能会有2-3分钟的延迟），不同集群的grafana环境以及账号请见：[Grafana 地址列表](https://doc.weixin.qq.com/doc/w3_AW0A-gb6AOIAWdUX2NbSWevRb4vhF?scode=AJsA6gc3AA8iTHdq3jAW0A-gb6AOI)
 
 接着，拉取本项目的代码，接下来的操作是在仓库中添加或修改相应的配置代码，并验证、提交：
 
@@ -34,14 +34,14 @@ git clone https://github.com/matrixone-cloud/observability.git && cd ./observabi
 
 默认情况下无需配置，已由上一步的prometheus的服务发现配置好采集，但如果需要进一步定制化的配置（如添加额外的label），可以在 `charts/mo-ob-opensource/values.yaml`下的`kube-prometheus-stack.prometheus.prometheusSpec.additionalScrapeConfigs`中进行添加或修改
 
-更详细的配置方法请见：[[官方采集配置文档](https://prometheus.io/docs/prometheus/latest/configuration/configuration/#scrape_config)](https://prometheus.io/docs/prometheus/latest/configuration/configuration/#scrape_config)
+更详细的配置方法请见：[官方采集配置文档](https://prometheus.io/docs/prometheus/latest/configuration/configuration/#scrape_config)
 
 
 ## 3-编写告警规则与告警单元测试
 
 在`charts/mo-ruler-stack/rules`下新建yaml文件，名称为相应的组件名并使用`-`分隔（如 `instance-service.yaml`）
 
-参考文档：[[告警规则编写官方文档](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/)](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/)，根据需求，在yaml文件中写入告警规则
+参考文档：[告警规则编写官方文档](https://prometheus.io/docs/prometheus/latest/configuration/alerting_rules/)，根据需求，在yaml文件中写入告警规则
 
 ```yaml
 groups:
@@ -64,7 +64,7 @@ groups:
 * labels：自定义标签，允许用户指定要附加到告警上的一组附加标签。
 * annotations：用于指定一组附加信息，比如用于描述告警详细信息的文字等，annotations的内容在告警产生时会一同作为参数发送到Alertmanager。
 
-除了核心的告警规则之外，我们还需要编写简单的单元测试用于验证告警规则的正确性，是否符合预期。我们使用prometheus官方提供的promtool进行编写，他允许我们自己模拟指标数据源，并读取已经写好的告警规则进行验证，具体的文档请见：[[unit-testing-for-rules](https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/#unit-testing-for-rules)](https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/#unit-testing-for-rules)
+除了核心的告警规则之外，我们还需要编写简单的单元测试用于验证告警规则的正确性，是否符合预期。我们使用prometheus官方提供的promtool进行编写，他允许我们自己模拟指标数据源，并读取已经写好的告警规则进行验证，具体的文档请见：[unit-testing-for-rules](https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/#unit-testing-for-rules)
 
 在`test/rule-check`下新建yaml文件编写，一个单元测试文件将对应一个规则文件（意即一个规则组），按照`告警规则-test.yaml`命名（如`instance-service-test.yaml`），其中将单元测试`rule_files`写出以下形式即可读取到刚才创建的告警规则所在的文件夹
 
@@ -93,10 +93,9 @@ $ promtool test rules test/rule-check/*
 
 如果需要将告警通过alertmanager发送到邮箱，或者通过webhook发送到其他组件中，则需要在`charts/mo-ruler-stack/values.yaml`下进行配置：
 
-* 配置 `alertmanager.config.receivers` 中可以新增的 webhook ，并在`routes`中路由相关告警发送到对应的[receiver](https://prometheus.io/docs/alerting/latest/configuration/#receiver)，详见官方文档[receiver](https://prometheus.io/docs/alerting/latest/configuration/#receiver)
-
+* 配置 `alertmanager.config.receivers` 中可以新增的 webhook ，并在`routes`中路由相关告警发送到对应的receiver，详见官方文档[receiver](https://prometheus.io/docs/alerting/latest/configuration/#receiver)
   * 如果是想发邮件，则可以用已经有的 `email-receiver`
-* 配置 `alertmanager.config.route.routes` ，将告警根据label路由到你想要发送到的receiver，详见官方文档 [[route](https://prometheus.io/docs/alerting/latest/configuration/#route)](https://prometheus.io/docs/alerting/latest/configuration/#route)
+* 配置 `alertmanager.config.route.routes` ，将告警根据label路由到你想要发送到的receiver，详见官方文档 [route](https://prometheus.io/docs/alerting/latest/configuration/#route)
 
 > 建议仿照已有的配置进行编写
 
