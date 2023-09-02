@@ -87,7 +87,7 @@ $ promtool test rules test/rule-check/*
 在`.github/CODEOWNERS`中标记这些文件的owner为提交人
 
 
-## 4- [可选] Alertmanager Receiver配置
+## 4- [可选] Alertmanager Receiver 配置与验证
 
 > 如果不进行配置，则默认会发送到告警通知企业微信群
 
