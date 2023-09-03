@@ -107,11 +107,32 @@ $ promtool test rules test/rule-check/*
 这里将由开发者自行验证告警的效果是否符合预期
 
 
-## 4- [可选] 添加 Grafana Dashboard 并调试
+## 4- [可选] 添加 Grafana Dashboard 并本地调试
 
-TODO：本地grafana配置docker-compose
+在 `.github/observability/grafana-playground` 下提供了 docker-compose 捆绑 Prometheus Agent 和 Grafana 的一键部署，只需在 `grafana-playground/prometheus-server.yml` 配置中填入 endpoint 信息即可（通常是将服务 port-forward 到本地某端口，则只需修改下方的 port ）
 
-提供 docker-compose 捆绑 Prometheus Agent和 Grafana 一件部署，只需在配置中填入 endpoint 信息即可
+```yaml
+scrape_configs:    
+  - job_name: 'service-local'
+    static_configs:
+      # 在本地环境暴露相应端口让 prometheus 进行采集
+      # 或者自行在 docker-compose 中添加组件进行测试
+      - targets:
+        - 'host.docker.internal:<local-port>'
+```
+
+修改好后直接启动：
+
+```bash
+# 启动
+docker-compose up -d
+# 关闭（并删除 volumes）
+docker-compose down -v
+```
+
+在本地打开 grafana `http://localhost:3000`（用户密码为admin:admin），就可以在本地看到采集到的业务指标，并在 UI 界面中制作图表，制作完成后点击分享按钮
+
+然后勾选 `Export for sharing externally` 再点击 `save to file` 保存到本地
 
 ```yaml
 remote_write:
