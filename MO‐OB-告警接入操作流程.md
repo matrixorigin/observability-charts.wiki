@@ -64,6 +64,23 @@ groups:
 * labels：自定义标签，允许用户指定要附加到告警上的一组附加标签。
 * annotations：用于指定一组附加信息，比如用于描述告警详细信息的文字等，annotations的内容在告警产生时会一同作为参数发送到Alertmanager。
 
+可以需要在告警规则中添加告警owner，使得当告警产生时，可以在群里@特定的人，效果见下图：
+
+![image](https://github.com/matrixone-cloud/observability/assets/69068661/1b31a415-50cf-4468-826d-20fb1488da9f)
+
+只需在 labels 中添加字段 `alertOwner: [企业微信 ID]`即可（具体的）
+
+```yaml
+  - alert: HighRequestLatencyAlert
+    expr: job:request_latency_seconds:mean5m{job="myjob"} > 0.5
+    for: 10m
+    labels:
+      severity: page
+      alertOwner: bruce
+    annotations:
+      summary: High request latency
+```
+
 除了核心的告警规则之外，我们还需要编写简单的单元测试用于验证告警规则的正确性，是否符合预期。我们使用prometheus官方提供的promtool进行编写，他允许我们自己模拟指标数据源，并读取已经写好的告警规则进行验证，具体的文档请见：[unit-testing-for-rules](https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/#unit-testing-for-rules)
 
 在`test/rule-check`下新建yaml文件编写，一个单元测试文件将对应一个规则文件（意即一个规则组），按照`告警规则-test.yaml`命名（如`instance-service-test.yaml`），其中将单元测试`rule_files`写出以下形式即可读取到刚才创建的告警规则所在的文件夹
