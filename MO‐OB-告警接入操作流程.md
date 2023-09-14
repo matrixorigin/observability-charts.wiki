@@ -70,13 +70,13 @@ groups:
 
 只需在 labels 中添加字段 `alertOwner: [企业微信 ID]`即可（具体的）
 
-```yaml
+```diff
   - alert: HighRequestLatencyAlert
     expr: job:request_latency_seconds:mean5m{job="myjob"} > 0.5
     for: 10m
     labels:
       severity: page
-      alertOwner: bruce
++     alertOwner: bruce
     annotations:
       summary: High request latency
 ```
