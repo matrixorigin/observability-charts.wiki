@@ -128,7 +128,7 @@ groups:
 
 ### PromQL查询
 
-ci流程中，我们将引入prometheus[[官方的promql查询完备性检验插件](https://github.com/prometheus/compliance)](https://github.com/prometheus/compliance)进行测试，经测试，MO-Ruler可通过了除含有正则表达式的promql语句之外的所有查询测试
+ci流程中，我们将引入prometheus[官方的promql查询完备性检验插件](https://github.com/prometheus/compliance) 进行测试，经测试，MO-Ruler可通过了除含有正则表达式的promql语句之外的所有查询测试
 
 ```yaml
 # ci.yaml
